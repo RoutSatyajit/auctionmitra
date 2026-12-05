@@ -5,7 +5,9 @@ import uuid
 from datetime import date, datetime
 from typing import Optional
 
+from geoalchemy2 import Geography
 from sqlalchemy import (
+    BigInteger,
     Date,
     DateTime,
     Enum,
@@ -74,10 +76,14 @@ class Listing(Base, UUIDMixin, TimestampMixin):
     district: Mapped[Optional[str]] = mapped_column(String(100), nullable=True)
     state: Mapped[Optional[str]] = mapped_column(String(100), nullable=True)
     pincode: Mapped[Optional[str]] = mapped_column(String(6), nullable=True)
-    geo: Mapped[Optional[str]] = mapped_column(String, nullable=True)  # PostGIS point as WKT
-    reserve_price: Mapped[int] = mapped_column(Integer, nullable=False)  # in rupees
-    emd_amount: Mapped[Optional[int]] = mapped_column(Integer, nullable=True)  # in rupees
-    bid_increment: Mapped[Optional[int]] = mapped_column(Integer, nullable=True)  # in rupees
+    # PostGIS point (lng, lat), SRID 4326. Spatial index is declared in __table_args__.
+    geo: Mapped[Optional[object]] = mapped_column(
+        Geography(geometry_type="POINT", srid=4326, spatial_index=False),
+        nullable=True,
+    )
+    reserve_price: Mapped[int] = mapped_column(BigInteger, nullable=False)  # in rupees
+    emd_amount: Mapped[Optional[int]] = mapped_column(BigInteger, nullable=True)  # in rupees
+    bid_increment: Mapped[Optional[int]] = mapped_column(BigInteger, nullable=True)  # in rupees
     inspection_date: Mapped[Optional[date]] = mapped_column(Date, nullable=True)
     emd_last_date: Mapped[Optional[date]] = mapped_column(Date, nullable=True)
     auction_start: Mapped[Optional[datetime]] = mapped_column(
@@ -147,6 +153,19 @@ class Listing(Base, UUIDMixin, TimestampMixin):
         Index("ix_listings_reserve_price", "reserve_price"),
         Index("ix_listings_canonical_id", "canonical_id"),
         Index("ix_listings_status_asset_type_state", "status", "asset_type", "state"),
+        Index("ix_listings_geo", "geo", postgresql_using="gist"),
+        Index(
+            "ix_listings_title_trgm",
+            "title",
+            postgresql_using="gin",
+            postgresql_ops={"title": "gin_trgm_ops"},
+        ),
+        Index(
+            "ix_listings_address_trgm",
+            "address",
+            postgresql_using="gin",
+            postgresql_ops={"address": "gin_trgm_ops"},
+        ),
     )
 
 
