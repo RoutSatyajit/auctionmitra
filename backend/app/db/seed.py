@@ -174,7 +174,7 @@ async def seed(session: AsyncSession) -> dict[str, int]:
                 asset_type=s.asset_type,
                 title=f"{SAMPLE_PREFIX} {s.title}",
                 description="Sample listing for development. Not a real auction.",
-                address=f"{s.title.split(',')[-1].strip()}, {s.city}",
+                address=f"{s.title.split(',')[-1].strip()}, {s.city}" if "," in s.title else s.city,
                 city=s.city,
                 district=s.district,
                 state=s.state,

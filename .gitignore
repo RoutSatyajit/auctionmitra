@@ -12,3 +12,6 @@ node_modules/
 dist/
 build/
 *.sqlite3
+
+# Source data saved without written permission must never be committed
+scrapers/fixtures/baanknet_*
