@@ -1,0 +1,1 @@
+"""AuctionMitra Backend Application."""
